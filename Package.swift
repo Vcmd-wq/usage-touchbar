@@ -14,6 +14,11 @@ let package = Package(
         .executableTarget(
             name: "UsageTouchBar",
             path: "Sources/UsageTouchBar"
+        ),
+        .testTarget(
+            name: "UsageTouchBarTests",
+            dependencies: ["UsageTouchBar"],
+            path: "Tests/UsageTouchBarTests"
         )
     ]
 )

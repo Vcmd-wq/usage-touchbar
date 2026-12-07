@@ -1,6 +1,6 @@
 # Usage Touch Bar
 
-Real-time **Claude Code, Codex, and OpenCode** usage limits in the macOS Touch
+Real-time **Claude Code, Codex, OpenCode, and Gemini CLI** usage limits in the macOS Touch
 Bar Control Strip — one single background app, no Dock icon, **no menu-bar
 icon**.
 
@@ -9,9 +9,13 @@ Ships as a **universal binary**, so the same app runs on both **Apple Silicon
 
 ## What it shows
 
-An always-visible Control Strip glyph with a mini gauge per provider. Tap it to
-expand the full Touch Bar with each provider's 5-hour and weekly usage, reset
-countdowns, and a refresh button. Data auto-refreshes every 20 seconds.
+An always-visible Control Strip row with each provider's own icon and live
+5-hour percentage. Tap it to expand the full Touch Bar with each provider's
+5-hour and weekly usage, reset countdowns, and a refresh button. Data
+auto-refreshes every 20 seconds, and the app reasserts the persistent row after
+macOS rebuilds the Control Strip (such as after wake or a layout change). The
+provider brand marks are bundled, so they do not fall back to letter badges when
+the corresponding desktop apps are not installed.
 
 - **Claude** — live limits from Claude Code's `/usage` endpoint (falls back to a
   local estimate from `~/.claude/projects` when offline).
@@ -20,6 +24,13 @@ countdowns, and a refresh button. Data auto-refreshes every 20 seconds.
   rollouts and always shows the globally newest `token_count` event, so a freshly
   created or resumed session never masks fresher usage data.
 - **OpenCode** — token usage estimated from `~/.local/share/opencode` storage.
+- **Gemini** — **local estimate only**: model replies and tokens counted from
+  Gemini CLI's session logs in `~/.gemini/tmp/*/chats/` (`.jsonl`, or legacy
+  `.json`). The **Day** row is today's replies against
+  `geminiDailyRequestLimit` (default 1000; the quota resets at midnight
+  Pacific), and **Wk** is the rolling 7 days against 7× that limit. The app
+  never contacts Google: Gemini CLI's terms forbid third-party tools from
+  calling the services behind the CLI with its OAuth login.
 
 Providers you aren't signed into simply show `–`.
 
@@ -131,17 +142,19 @@ Create `~/.config/usage-touchbar/config.json` to arrange the providers:
   "providers": [
     { "id": "claude",   "enabled": true },
     { "id": "codex",    "enabled": true },
-    { "id": "opencode", "enabled": false }
+    { "id": "opencode", "enabled": false },
+    { "id": "gemini",   "enabled": true }
   ],
   "claudeFiveHourTokenBudget": 90000000,
   "claudeWeeklyTokenBudget": 440000000,
-  "claudePlanLabel": "Max 20x"
+  "claudePlanLabel": "Max 20x",
+  "geminiDailyRequestLimit": 1000
 }
 ```
 
 - **Order** — the array order is the left-to-right Touch Bar order.
 - **Show / hide** — set `"enabled": false` (or drop the entry) to exclude a
-  provider. Omit the whole `providers` array to show all three.
+  provider. Omit the whole `providers` array to show all four.
 - Changes take effect on the next launch (or via the gear on the expanded Touch
   Bar).
 

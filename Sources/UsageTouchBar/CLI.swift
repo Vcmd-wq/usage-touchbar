@@ -582,10 +582,15 @@ enum CLI {
             planTag = ""
         }
 
+        let captions = snapshot.provider.windowCaptions
+        let captionWidth = max(captions.primary.count, captions.secondary.count)
+        let primaryCaption = captions.primary.padding(toLength: captionWidth, withPad: " ", startingAt: 0)
+        let secondaryCaption = captions.secondary.padding(toLength: captionWidth, withPad: " ", startingAt: 0)
+
         // 5h line
         let dailyBar = bar(snapshot.dailyPercent, width: 24)
         let dailyLine = "  " + color(.bold) + name + color(.reset)
-            + color(.dim) + "5h" + color(.reset) + " "
+            + color(.dim) + primaryCaption + color(.reset) + " "
             + dailyBar + " "
             + colorize(dailyText, dailyColor)
             + "  " + color(.dim) + "↻ " + dailyReset + color(.reset)
@@ -598,7 +603,7 @@ enum CLI {
         let weeklyHint = isOpenCodeHeuristic(snapshot)
             ? "  " + color(.dim) + "(rolling window est.)" + color(.reset)
             : ""
-        let weeklyLine = "           " + color(.dim) + "Wk" + color(.reset) + " "
+        let weeklyLine = "           " + color(.dim) + secondaryCaption + color(.reset) + " "
             + weeklyBar + " "
             + colorize(weeklyText, weeklyColor)
             + "  " + color(.dim) + "↻ " + weeklyReset + color(.reset)
@@ -709,7 +714,8 @@ enum CLI {
         [
             ClaudeUsageCollector(),
             CodexUsageCollector(),
-            OpenCodeUsageCollector()
+            OpenCodeUsageCollector(),
+            GeminiUsageCollector()
         ]
     }
 }
