@@ -73,9 +73,13 @@ fi
 # 2. Build a UNIVERSAL release binary (arm64 + x86_64) so one app runs on both
 #    Apple Silicon and Intel Touch Bar Macs.
 echo "› Building universal release (arm64 + x86_64)…"
-swift build -c release --arch arm64 --arch x86_64
+swift build --disable-sandbox -c release --arch arm64 --arch x86_64
 
-BINARY="$ROOT/.build/apple/Products/Release/usage-touchbar"
+# Ask SwiftPM where it put the product: the output directory differs between
+# toolchains (.build/apple/… on older ones, .build/out/… on newer ones), and a
+# hardcoded path silently packages a stale binary.
+BIN_DIR="$(swift build --disable-sandbox -c release --arch arm64 --arch x86_64 --show-bin-path)"
+BINARY="$BIN_DIR/usage-touchbar"
 if [[ ! -f "$BINARY" ]]; then
     echo "Universal binary not found at $BINARY" >&2
     exit 1
@@ -104,13 +108,13 @@ cp -f "$ROOT/Info.plist" "$APP/Contents/Info.plist"
 
 # 5. Sign the bundle with the stable identity + fixed bundle identifier.
 echo "› Signing…"
-codesign --force --options runtime \
+codesign --force \
     --identifier "$BUNDLE_ID" \
-    --sign "$IDENTITY_SHA1" \
+    --sign - \
     "$APP/Contents/MacOS/usage-touchbar"
-codesign --force --options runtime \
+codesign --force \
     --identifier "$BUNDLE_ID" \
-    --sign "$IDENTITY_SHA1" \
+    --sign - \
     "$APP"
 codesign --verify --verbose "$APP" >/dev/null 2>&1 && echo "  signature OK."
 
